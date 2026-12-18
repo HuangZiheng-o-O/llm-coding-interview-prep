@@ -1,6 +1,6 @@
 ## 02｜Loss、训练目标与采样（ML Coding）
 
-#### Q017｜稳定 Softmax / LogSumExp
+### Q017｜稳定 Softmax / LogSumExp
 
 - **优先级：** P0 ｜ **证据：** A（公开面经） ｜ **年月：** 2025-02（公开面经日期）
 - **题目：** 从零实现数值稳定的 Softmax 和 LogSumExp，能够处理很大或很小的 logits。
@@ -252,7 +252,7 @@ print("安全 LSE:", safe_lse(z3))
 
 本实现的建议是：LSE 返回 $-\infty$，Softmax 默认保留 NaN，这样 mask 全空的上游错误能被发现。业务上确实允许空候选集时，再显式选择 `empty`。
 
-#### Q018｜多分类 Cross-Entropy：整数标签与 One-Hot
+### Q018｜多分类 Cross-Entropy：整数标签与 One-Hot
 
 - **优先级：** P0 ｜ **证据：** A（结构化候选人记录） ｜ **年月：** 2026-06（面经标注月份）
 - **题目：** 手写 batch 平均交叉熵，既支持 class-index labels，也支持 one-hot labels，不调用高阶 CE API。
@@ -536,7 +536,7 @@ print("手写:", cross_entropy(z, q).item())
 print("官方:", F.cross_entropy(z, y, label_smoothing=0.1).item())
 ```
 
-#### Q019｜二分类 BCE / BCEWithLogits
+### Q019｜二分类 BCE / BCEWithLogits
 
 - **优先级：** P0 ｜ **证据：** A（公开面经） ｜ **年月：** 2024-09（发布日）
 - **题目：** 手写二分类交叉熵，先写概率版，再写直接接收 logits 的稳定版本。
@@ -809,7 +809,7 @@ print("网格解:", grid[loss.argmin()].item(),
       "闭式:", torch.log(torch.tensor(w_pos * pi / (1 - pi))).item())
 ```
 
-#### Q020｜Python 实现 KL Divergence
+### Q020｜Python 实现 KL Divergence
 
 - **优先级：** P0 ｜ **证据：** A（公开面经） ｜ **年月：** 年月未公开
 - **题目：** 根据两个离散概率分布 P、Q 计算 KL(P || Q)，明确概率为 0 时的规则。
@@ -1076,7 +1076,7 @@ print(F.kl_div(log_q, log_p, reduction="batchmean",
 
 从 logits 出发时不要先 softmax 再取 log，因为小概率在 softmax 后可能下溢成 0，`log_softmax` 没有这一步损失。`F.kl_div` 的方向也要注意：`input` 是 $\log Q$，`target` 是 P，写反就成了另一个方向的 KL。
 
-#### Q021｜CPT / Causal LM Next-Token Loss
+### Q021｜CPT / Causal LM Next-Token Loss
 
 - **优先级：** P0 ｜ **证据：** U ｜ **年月：** 年月未提供
 - **题目：** 以 Decoder-only 的 Continued Pretraining / Causal LM 为前提，手写 Label Shift 后的 Token-Level CE；不能假定模型一定在外部 Shift。
@@ -1359,7 +1359,7 @@ print(next_token_loss(outer_logits, outer_labels).item())
 
 Hugging Face 的 Causal LM 文档约定传入 `labels=input_ids`，由模型内部 Shift，具体行为以所用模型和版本的源码为准。判断方法是用上面的完美 logits 或小样本过拟合测试：对齐错误时，loss 无法降到接近 0。
 
-#### Q022｜SFT Loss：Prompt Mask + Padding + Shift
+### Q022｜SFT Loss：Prompt Mask + Padding + Shift
 
 - **优先级：** P0 ｜ **证据：** A（公开面经） ｜ **年月：** 2026-07（原帖 Agent 实习问 SFT Loss；完整编码要求为扩展）
 - **题目：** 针对对话 SFT，只在 assistant 的目标 token 上求 CE：支持 `ignore_index=-100`、padding、多轮对话。
@@ -1692,7 +1692,7 @@ per_sample = (nll_b * m_b).sum(1) / m_b.sum(1).clamp(min=1)
 print(token_mean.item(), per_sample.mean().item())
 ```
 
-#### Q023｜CLIP 双向对比学习 Loss
+### Q023｜CLIP 双向对比学习 Loss
 
 - **优先级：** P0 ｜ **证据：** E ｜ **年月：** 不适用（扩展练习）
 - **题目：** 实现图片向量和文本向量的归一化、两两相似度、温度缩放与 image-to-text / text-to-image 双向 CE。
@@ -1976,7 +1976,7 @@ print(avg.item(), clip_loss(img, txt).item())
 
 `all_gather` 默认不传梯度。实践中有两种做法：只让本卡样本回传梯度，或用保留梯度的 gather。OpenCLIP 用 `local_loss` 和 `gather_with_grad` 两个选项控制这一行为。
 
-#### Q024｜InfoNCE Loss：正负样本相似度矩阵
+### Q024｜InfoNCE Loss：正负样本相似度矩阵
 
 - **优先级：** P0 ｜ **证据：** A（公开面经） ｜ **年月：** 2024-09（发布日）
 - **题目：** 手写 InfoNCE：给定 Anchor、正样本及一组负样本，构造 temperature-scaled logits 并计算对比损失。
@@ -2255,7 +2255,7 @@ for tau in (1.0, 0.1, 0.02):
     print(tau, (s_neg / tau).softmax(-1)[0].item())
 ```
 
-#### Q025｜NCE / Sampled Softmax 概念与代码片段
+### Q025｜NCE / Sampled Softmax 概念与代码片段
 
 - **优先级：** P1 ｜ **证据：** A（公开面经） ｜ **年月：** 2024-09（发布日）
 - **题目：** 解释噪声对比估计的正负样本分类思路，并实现一个简化的负采样二分类 loss。
@@ -2579,7 +2579,7 @@ print("校正:", fit_softmax(1.0).tolist())
 - 正样本降采样：对热门 item 的正样本按频率降采样，减少其在 loss 中的占比。
 - Serving 控制：用超参数 $\alpha$ 调节 $s(i)-\alpha\log q(i)$，按线上指标决定保留多少流行度信号。
 
-#### Q026｜MSE Loss 与线性回归梯度
+### Q026｜MSE Loss 与线性回归梯度
 
 - **优先级：** P0 ｜ **证据：** U ｜ **年月：** 年月未提供
 - **题目：** 写出均方误差并针对 `yhat=Xw+b` 推导、实现 `dw`、`db`。
@@ -2875,7 +2875,7 @@ s = sse_grad(Xb, wb, 0.0, yb)
 print(s[0] / m[0], s[1] / m[1], s[2] / m[2])
 ```
 
-#### Q027｜PPO Clipped Policy Loss
+### Q027｜PPO Clipped Policy Loss
 
 - **优先级：** P1 ｜ **证据：** A（公开面经） ｜ **年月：** 2026-09（面试时间）
 - **题目：** 给定 old/new log_probs 与 advantage，写出并计算 PPO Clipped Objective（先固定 advantage）。
@@ -3160,7 +3160,7 @@ with torch.no_grad():
 print(pg.item(), total.item(), approx_kl.item())
 ```
 
-#### Q028｜GRPO Group Relative Advantage + Policy Loss
+### Q028｜GRPO Group Relative Advantage + Policy Loss
 
 - **优先级：** P1 ｜ **证据：** A（公开面经） ｜ **年月：** 2026-09（面试时间）
 - **题目：** 给定同一 Prompt 的多个 Completion Reward，在组内计算归一化 advantage，再计算简化版 GRPO policy objective。
@@ -3523,7 +3523,7 @@ expect = adv1.unsqueeze(-1) + 0.04 * (0.5 - 1)
 print(coef.flatten().tolist(), expect.flatten().tolist())
 ```
 
-#### Q029｜DPO Preference Loss
+### Q029｜DPO Preference Loss
 
 - **优先级：** P1 ｜ **证据：** A（公开面经） ｜ **年月：** 2026-09（面试时间）
 - **题目：** 给定 chosen/rejected 的策略与 reference 序列 logprob，实现 DPO 二元偏好优化损失。
@@ -3791,7 +3791,7 @@ print("求和 logprob:", s.tolist(), "-CE:", -ce.item())
 print("除以长度后:", (s / mask.sum(-1)).tolist())
 ```
 
-#### Q030｜VAE：重构 Loss + KL 正则
+### Q030｜VAE：重构 Loss + KL 正则
 
 - **优先级：** P1 ｜ **证据：** A（公开面经） ｜ **年月：** 2026-10（面试日；11月发布）
 - **题目：** 给定 VAE Decoder 输出、输入样本、潜变量分布参数，写出 ELBO 对应的重构项与 KL 项。
@@ -4109,7 +4109,7 @@ $$
 \mathcal{K}^{\mathrm{free}}=\sum_{l}\max(\mathcal{K}_l,\lambda)
 $$
 
-#### Q031｜PPO / GRPO / DPO 公式推导对照
+### Q031｜PPO / GRPO / DPO 公式推导对照
 
 - **优先级：** P1 ｜ **证据：** A（公开面经） ｜ **年月：** 2026-04（面试日期）
 - **题目：** 在白板上写出三个目标函数中的采样来源、ratio 或 preference logit、KL/clip 项，并说明适用的数据结构。
@@ -4538,7 +4538,7 @@ dpo = dpo_loss(seq[:1], seq[1:], torch.zeros(1), torch.zeros(1), 1.0)
 print("DPO:", torch.autograd.grad(dpo, lp)[0])
 ```
 
-#### Q032｜Top-p / Nucleus Sampling
+### Q032｜Top-p / Nucleus Sampling
 
 - **优先级：** P1 ｜ **证据：** E ｜ **年月：** 不适用（扩展练习）
 - **题目：** 给定某一步 vocabulary logits 与概率阈值 p，先按概率排序，保留累计概率达到 p 的最小前缀，重归一化并抽样。
@@ -4863,7 +4863,7 @@ r = torch.multinomial(q5, 1, generator=torch.Generator().manual_seed(1))
 print("名次:", r.item(), "token id:", idx5[r].item())
 ```
 
-#### Q033｜Top-k + Temperature Sampling
+### Q033｜Top-k + Temperature Sampling
 
 - **优先级：** P2 ｜ **证据：** E ｜ **年月：** 不适用（扩展练习）
 - **题目：** 实现 logits 温度缩放、Top-k 截断、Softmax 与抽样。
@@ -5158,7 +5158,7 @@ torch.manual_seed(0)
 print(torch.multinomial(cut, 10000, replacement=True).bincount() / 10000)
 ```
 
-#### Q034｜Sigmoid 函数及导数
+### Q034｜Sigmoid 函数及导数
 
 - **优先级：** P1 ｜ **证据：** A（公开面经） ｜ **年月：** 2026-03（帖子发布时间）
 - **题目：** 写一个数值稳定的 `sigmoid(x)` 并给出其导数，不能直接假定输入不会溢出。
@@ -5434,7 +5434,7 @@ print("softmax:", z.softmax(0).numpy(), z.softmax(0).sum().item())
 print(z[:2].softmax(0)[0].item(), sigmoid((z[0] - z[1]).item()))
 ```
 
-#### Q035｜Logistic Regression：NumPy 完整训练
+### Q035｜Logistic Regression：NumPy 完整训练
 
 - **优先级：** P1 ｜ **证据：** B ｜ **年月：** 2026-01（练习页面更新；非面试日期）
 - **题目：** 从随机初始化开始写 Binary Logistic Regression，含 sigmoid、BCE、梯度与迭代更新。
@@ -5796,7 +5796,7 @@ print("BCE 二阶差分最小:", d2(bce_c).min())
 print("MSE 二阶差分最小:", d2(mse_c).min())
 ```
 
-#### Q036｜SGD / Momentum / Adam：手写更新步骤
+### Q036｜SGD / Momentum / Adam：手写更新步骤
 
 - **优先级：** P2 ｜ **证据：** E ｜ **年月：** 不适用（扩展练习）
 - **题目：** 用 NumPy 实现一个最小的 SGD、Momentum 或 Adam Optimizer 的参数更新，不使用高级优化器。
@@ -6259,7 +6259,7 @@ net.c.weight.grad[0, 0] = float("nan")
 diagnose(net, opt)
 ```
 
-#### Q037｜MLP 前向与完整反向传播
+### Q037｜MLP 前向与完整反向传播
 
 - **优先级：** P2 ｜ **证据：** E ｜ **年月：** 不适用（扩展练习）
 - **题目：** 写一个两层 MLP 的 forward 和手工反向传播，至少支持 Linear + ReLU + MSE，最好用 NumPy。
@@ -6615,7 +6615,7 @@ for dt in (np.float64, np.float32):
 
 ## 03｜推荐系统指标、排序与召回
 
-#### Q038｜手写 AUC：排序法与成对比较
+### Q038｜手写 AUC：排序法与成对比较
 
 - **优先级：** P0 ｜ **证据：** A（公开面经） ｜ **年月：** 2025-08（公开面经日期）
 - **题目：** 实现二分类 ROC-AUC，不直接调用 sklearn；先写正负样本成对比较法，再写按 score 排序/秩次的高效版。
@@ -6626,7 +6626,7 @@ for dt in (np.float64, np.float32):
   3. `O(N²)` 怎样优化到 `O(NlogN)`？
 - **来源：** [Jointaro：TikTok San Diego RecSys MLE/RS 手撕 AUC](https://www.jointaro.com/interviews/companies/tiktok/experiences/mlers-san-diego-california-august-1-2025-no-offer-neutral-1d743d60/)
 
-#### Q039｜Request / User 维度 GAUC
+### Q039｜Request / User 维度 GAUC
 
 - **优先级：** P0 ｜ **证据：** A（公开面经） ｜ **年月：** 2026-04（发布日）
 - **题目：** 按 Request 或 User 进行分组，分别计算 AUC，然后按给定权重加权汇总。
@@ -6637,7 +6637,7 @@ for dt in (np.float64, np.float32):
   3. 为什么全局 AUC 与 GAUC 可能朝不同方向变化？
 - **来源：** [牛客：字节抖音推荐算法二面 Request 维度 GAUC](https://www.nowcoder.com/feed/main/detail/8aba7094ae844c3da7e31730f042f037)
 
-#### Q040｜AUC 的多分类扩展（OvR / OvO）
+### Q040｜AUC 的多分类扩展（OvR / OvO）
 
 - **优先级：** P1 ｜ **证据：** A（公开面经） ｜ **年月：** 2026-03（帖子发布时间）
 - **题目：** 给定多分类概率，按 One-vs-Rest 或 One-vs-One 构造多分类 AUC，并解释宏/微平均。
@@ -6648,7 +6648,7 @@ for dt in (np.float64, np.float32):
   3. 当某一类在测试集没有正例时应如何处理？
 - **来源：** [牛客：字节推荐实习 MHA、AUC 变体](https://www.nowcoder.com/users/615039244)
 
-#### Q041｜NDCG@K：按 Request 计算
+### Q041｜NDCG@K：按 Request 计算
 
 - **优先级：** P2 ｜ **证据：** E ｜ **年月：** 不适用（扩展练习）
 - **题目：** 给定每个 Request 的商品相关性标签和模型排序分数，手动实现 DCG/IDCG/NDCG@K。
@@ -6659,7 +6659,7 @@ for dt in (np.float64, np.float32):
   3. 为什么按 Request 平均与把所有样本混排不等价？
 - **来源：** 根据已出现题型设计的补充练习；不代表确认考过
 
-#### Q042｜Precision / Recall / F1 / Confusion Matrix
+### Q042｜Precision / Recall / F1 / Confusion Matrix
 
 - **优先级：** P1 ｜ **证据：** B ｜ **年月：** 2026-09（报道发布时间；面试日未核实）
 - **题目：** 实现二分类 TP、FP、TN、FN、Precision、Recall、F1 指标；允许指定预测阈值。
@@ -6670,7 +6670,7 @@ for dt in (np.float64, np.float32):
   3. 改变阈值为何会使 Precision 和 Recall 权衡？
 - **来源：** [InterviewShow：TikTok MLE OA 7 选择 + 3 实现](https://interviewshow.com/tiktok-mle-oa-ml-implementation-questions/)
 
-#### Q043｜高频 Top-K / 召回候选排序
+### Q043｜高频 Top-K / 召回候选排序
 
 - **优先级：** P1 ｜ **证据：** A（结构化候选人记录） ｜ **年月：** 2026-06～07（分场次）
 - **题目：** 输入 item id 与出现次数或预测分数，输出 Top-K，规定 ties 的优先级。
@@ -6681,7 +6681,7 @@ for dt in (np.float64, np.float32):
   3. 同分多个 item 的确定性顺序如何确保？
 - **来源：** [Screna：TikTok MLE 面试记录](https://www.screna.ai/interview-questions/tiktok/machine-learning-engineer)
 
-#### Q044｜DIN Target Attention 前向
+### Q044｜DIN Target Attention 前向
 
 - **优先级：** P1 ｜ **证据：** A（公开面经） ｜ **年月：** 2024-09（发布日）
 - **题目：** 写出 DIN 的核心 Target-Aware Attention：将目标 item 和历史行为 Embedding 拼接交互后，生成每个历史行为的权重，再聚合。
@@ -6692,7 +6692,7 @@ for dt in (np.float64, np.float32):
   3. 长度为 0、Padding 全满和长序列如何处理？
 - **来源：** [牛客：字节 TT/商业化 DIN、AUC、BCE、InfoNCE、梯度下降](https://www.nowcoder.com/discuss/667864275997687808)
 
-#### Q045｜双塔召回：In-Batch Negatives 训练步
+### Q045｜双塔召回：In-Batch Negatives 训练步
 
 - **优先级：** P2 ｜ **证据：** E ｜ **年月：** 不适用（扩展练习）
 - **题目：** 写一个最小双塔模型：用户 Embedding 与 Item Embedding 的矩阵相似度，使用对角正样本训练。
@@ -6703,7 +6703,7 @@ for dt in (np.float64, np.float32):
   3. 线上 ANN 召回如何与训练时的相似度定义保持一致？
 - **来源：** 根据已出现题型设计的补充练习；不代表确认考过
 
-#### Q046｜流式 AUC：ROC 点与阈值扫描
+### Q046｜流式 AUC：ROC 点与阈值扫描
 
 - **优先级：** P2 ｜ **证据：** B ｜ **年月：** 2026-01（练习页面更新；非面试日期）
 - **题目：** 在 AUC 实现基础上输出 ROC 曲线点 `(FPR,TPR)`，阈值按 score 从高到低变化。
@@ -6716,7 +6716,7 @@ for dt in (np.float64, np.float32):
 
 ## 04｜NumPy、传统机器学习、数值编程
 
-#### Q047｜NumPy 梯度下降训练 Linear Regression
+### Q047｜NumPy 梯度下降训练 Linear Regression
 
 - **优先级：** P0 ｜ **证据：** U ｜ **年月：** 年月未提供
 - **题目：** 不能调用 sklearn，自己实现 `fit(X,y)`：预测、均方误差、梯度、更新，训练到给定步数。
@@ -6727,7 +6727,7 @@ for dt in (np.float64, np.float32):
   3. 如何判断 loss 不降是梯度错误、特征尺度还是学习率过大？
 - **来源：** 用户在本对话提供的题目线索（未核实原始来源）
 
-#### Q048｜K-Means（欧氏距离版本）
+### Q048｜K-Means（欧氏距离版本）
 
 - **优先级：** P1 ｜ **证据：** E ｜ **年月：** 不适用（扩展练习）
 - **题目：** 实现 K-Means 迭代：初始化 K 个质心、计算距离、分簇、更新质心，直到收敛/迭代上限。
@@ -6739,7 +6739,7 @@ for dt in (np.float64, np.float32):
 - **题面/来源说明：** 过去调研出现 TikTok OA 二手整理版本；本轮将准确表述为训练拓展，未核实单场原卷。
 - **来源：** 根据已出现题型设计的补充练习；不代表确认考过
 
-#### Q049｜Cosine K-Means
+### Q049｜Cosine K-Means
 
 - **优先级：** P2 ｜ **证据：** E ｜ **年月：** 不适用（扩展练习）
 - **题目：** 改造 K-Means：按余弦相似度为每个样本选择质心，并明确质心更新后的归一化策略。
@@ -6750,7 +6750,7 @@ for dt in (np.float64, np.float32):
   3. 零向量、空簇与同分数如何处理？
 - **来源：** 根据已出现题型设计的补充练习；不代表确认考过
 
-#### Q050｜Bagging Classifier：Bootstrap + 多数投票
+### Q050｜Bagging Classifier：Bootstrap + 多数投票
 
 - **优先级：** P1 ｜ **证据：** B ｜ **年月：** 年月未核实
 - **题目：** 已提供若干基分类器，按随机种子执行 Bootstrap 有放回抽样、逐一拟合，并对测试样本多数投票。
@@ -6762,7 +6762,7 @@ for dt in (np.float64, np.float32):
 - **题面/来源说明：** 该练习页明确自述约 85% 对应可见源题；细节为可复现而改写。
 - **来源：** [FastPrep：TikTok Bagging OA 改编题（其自述约 85% 匹配）](https://www.fastprep.io/problems/tiktok-bagging-classifier)
 
-#### Q051｜Entropy / Information Gain 计算
+### Q051｜Entropy / Information Gain 计算
 
 - **优先级：** P1 ｜ **证据：** B ｜ **年月：** 2026-09（报道发布时间；面试日未核实）
 - **题目：** 不给高级 ML API，计算分类标签熵，并对某个连续特征的阈值分裂计算信息增益。
@@ -6773,7 +6773,7 @@ for dt in (np.float64, np.float32):
   3. 能否用 Gini 替代 Entropy，结果一定相同吗？
 - **来源：** [InterviewShow：TikTok MLE OA 7 选择 + 3 实现](https://interviewshow.com/tiktok-mle-oa-ml-implementation-questions/)
 
-#### Q052｜决策树 Best Split / Predict
+### Q052｜决策树 Best Split / Predict
 
 - **优先级：** P1 ｜ **证据：** B ｜ **年月：** 2026-09（报道发布时间；面试日未核实）
 - **题目：** 实现深度有限的 CART 树关键流程：遍历特征与阈值，选最优分裂，再用节点结构对新样本预测。
@@ -6784,7 +6784,7 @@ for dt in (np.float64, np.float32):
   3. 预测时的缺失值和树深度限制如何处理？
 - **来源：** [InterviewShow：TikTok MLE OA 7 选择 + 3 实现](https://interviewshow.com/tiktok-mle-oa-ml-implementation-questions/)
 
-#### Q053｜局部极值（Local Maxima）识别
+### Q053｜局部极值（Local Maxima）识别
 
 - **优先级：** P1 ｜ **证据：** E ｜ **年月：** 不适用（扩展练习）
 - **题目：** 在一维数组里找到满足局部极大值条件的所有位置；题目开始必须声明严格大于还是允许等号。
@@ -6796,7 +6796,7 @@ for dt in (np.float64, np.float32):
 - **题面/来源说明：** 完整“所有峰值”作为经典练习；用户另提供 O(logN) 局部最小值题。
 - **来源：** 根据已出现题型设计的补充练习；不代表确认考过
 
-#### Q054｜O(logN) 寻找一个局部最小值
+### Q054｜O(logN) 寻找一个局部最小值
 
 - **优先级：** P1 ｜ **证据：** U ｜ **年月：** 年月未提供
 - **题目：** 对相邻元素不相等的数组，找到一个严格小于其有效相邻元素的局部最小值，争取对数复杂度。
@@ -6807,7 +6807,7 @@ for dt in (np.float64, np.float32):
   3. 长度为 1/2 时边界条件如何规定？
 - **来源：** 用户在本对话提供的题目线索（未核实原始来源）
 
-#### Q055｜从零实现线性/多类预测的完整 Batch 训练
+### Q055｜从零实现线性/多类预测的完整 Batch 训练
 
 - **优先级：** P2 ｜ **证据：** E ｜ **年月：** 不适用（扩展练习）
 - **题目：** 把模型训练拆成 `forward`、`loss`、`backward`、`step`，不使用自动求导。
@@ -6818,7 +6818,7 @@ for dt in (np.float64, np.float32):
   3. 如何用 mini-batch 与 shuffle 扩展？
 - **来源：** 根据已出现题型设计的补充练习；不代表确认考过
 
-#### Q056｜复合概率函数（题面未完整公开）
+### Q056｜复合概率函数（题面未完整公开）
 
 - **优先级：** P2 ｜ **证据：** E ｜ **年月：** 不适用（扩展练习）
 - **题目：** 公开记录只提“Composite Probability Function”或概率组合函数。将其作为开放式模拟：给定独立事件概率，计算并/交/条件概率；面试时先确认具体定义。
@@ -6830,7 +6830,7 @@ for dt in (np.float64, np.float32):
 - **题面/来源说明：** 最初回合 Glassdoor 的题名不足以还原唯一函数规范；本题不是声称逐字原题。 先前整理曾提及此题型，但未找到可核验的单场原始题面。
 - **来源：** 根据已出现题型设计的补充练习；不代表确认考过
 
-#### Q057｜求立方根：二分 / 牛顿迭代
+### Q057｜求立方根：二分 / 牛顿迭代
 
 - **优先级：** P1 ｜ **证据：** E ｜ **年月：** 不适用（扩展练习）
 - **题目：** 实现数值 `cuberoot(x)`，不依赖内建幂函数直接得到答案；满足面试官指定的绝对/相对误差。
@@ -6842,7 +6842,7 @@ for dt in (np.float64, np.float32):
 - **题面/来源说明：**  先前整理曾提及此题型，但未找到可核验的单场原始题面。
 - **来源：** 根据已出现题型设计的补充练习；不代表确认考过
 
-#### Q058｜算术平方根，保留两位小数
+### Q058｜算术平方根，保留两位小数
 
 - **优先级：** P1 ｜ **证据：** A（公开面经） ｜ **年月：** 2026-04（帖子发布时间）
 - **题目：** 对非负数求平方根并按题意保留两位小数，不直接使用 `math.sqrt`。
@@ -6853,7 +6853,7 @@ for dt in (np.float64, np.float32):
   3. 如何区分四舍五入与截断？
 - **来源：** [牛客：27 搜推算法 TikTok 一面，MHA + 算术平方根](https://www.nowcoder.com/users/214711400)
 
-#### Q059｜随机均匀采样器 / Randomized Choice
+### Q059｜随机均匀采样器 / Randomized Choice
 
 - **优先级：** P2 ｜ **证据：** E ｜ **年月：** 不适用（扩展练习）
 - **题目：** 设计一个对 N 个元素等概率采样的函数，并做统计测试；可拓展到 Reservoir Sampling。
@@ -6864,7 +6864,7 @@ for dt in (np.float64, np.float32):
   3. 如何用随机种子和卡方/频数统计验证正确性？
 - **来源：** 根据已出现题型设计的补充练习；不代表确认考过
 
-#### Q060｜实现二分类评估与阈值选择
+### Q060｜实现二分类评估与阈值选择
 
 - **优先级：** P2 ｜ **证据：** E ｜ **年月：** 不适用（扩展练习）
 - **题目：** 给出预测概率与标签，扫描阈值并找到 F1 最大的阈值，输出 Precision/Recall 曲线摘要。
@@ -6877,7 +6877,7 @@ for dt in (np.float64, np.float32):
 
 ## 05｜TikTok OA：题目和编程填空
 
-#### Q061｜OA：梯度下降的线性回归训练步骤填空
+### Q061｜OA：梯度下降的线性回归训练步骤填空
 
 - **优先级：** P1 ｜ **证据：** B ｜ **年月：** 2026-09（报道发布时间；面试日未核实）
 - **题目：** 把已有模板的预测、MSE、`dw/db`、学习率更新补齐，并确保形状正确。
@@ -6888,7 +6888,7 @@ for dt in (np.float64, np.float32):
   3. 数值测试怎样验证一次 step 的参数变化？
 - **来源：** [InterviewShow：TikTok MLE OA 7 选择 + 3 实现](https://interviewshow.com/tiktok-mle-oa-ml-implementation-questions/)
 
-#### Q062｜OA：最长连续相同字符段
+### Q062｜OA：最长连续相同字符段
 
 - **优先级：** P1 ｜ **证据：** B ｜ **年月：** 2026-09（报道发布时间；面试日未核实）
 - **题目：** 遍历字符串，找最长相同字符连续段，若长度相同按指定的“最靠右”规则打破平局。
@@ -6899,7 +6899,7 @@ for dt in (np.float64, np.float32):
   3. 输入包含 Unicode、多字节字符时以什么为单位？
 - **来源：** [InterviewShow：TikTok MLE OA 7 选择 + 3 实现](https://interviewshow.com/tiktok-mle-oa-ml-implementation-questions/)
 
-#### Q063｜OA：F1 手算及实现
+### Q063｜OA：F1 手算及实现
 
 - **优先级：** P1 ｜ **证据：** B ｜ **年月：** 2026-09（报道发布时间；面试日未核实）
 - **题目：** 给定混淆矩阵 TP=90, FP=10, FN=30, TN=70，计算 Precision、Recall、F1，并写函数泛化。
@@ -6910,7 +6910,7 @@ for dt in (np.float64, np.float32):
   3. 用于多分类时 micro/macro 分别怎么做？
 - **来源：** [InterviewShow：TikTok MLE OA 7 选择 + 3 实现](https://interviewshow.com/tiktok-mle-oa-ml-implementation-questions/)
 
-#### Q064｜OA：复杂状态模拟
+### Q064｜OA：复杂状态模拟
 
 - **优先级：** P2 ｜ **证据：** A（公开面经） ｜ **年月：** 2025-12（公开报道日期）
 - **题目：** 给定系统操作序列，按状态机规则执行并产生结果（原帖仅公开“复杂模拟和状态维护”，无完整题面）。
@@ -6922,7 +6922,7 @@ for dt in (np.float64, np.float32):
 - **题面/来源说明：** 原始报告没有具体操作规则，因此保留为“题型”，不得当作完整原题。
 - **来源：** [TikTok Research Scientist Intern OA 4 题 CodeSignal](https://interviewexperiences.in/experience/tiktok/tiktok-oa-report-research-assistant-internship-dec-2025)
 
-#### Q065｜OA：字符串计数 / 排列组合
+### Q065｜OA：字符串计数 / 排列组合
 
 - **优先级：** P2 ｜ **证据：** A（公开面经） ｜ **年月：** 2025-12（公开报道日期）
 - **题目：** 给定有限长度字符串，编写计数或排列组合函数（原帖仅给类别，没有唯一题面）。
@@ -6936,7 +6936,7 @@ for dt in (np.float64, np.float32):
 
 ## 06｜LeetCode / DSA：明确出现的题与贴近变体
 
-#### Q066｜LC 207 / 210 Course Schedule：拓扑排序
+### Q066｜LC 207 / 210 Course Schedule：拓扑排序
 
 - **优先级：** P0 ｜ **证据：** B ｜ **年月：** 2026-11（整理发布；样本覆盖 2026-08 至 2026-11）
 - **题目：** 给定课程依赖有向图，判断能否完成所有课程；扩展为返回一种合法课程顺序。
@@ -6947,7 +6947,7 @@ for dt in (np.float64, np.float32):
   3. 为什么 2026-08～10 的趋势汇总特别强调拓扑排序？
 - **来源：** [一亩三分地 2026 Q4 趋势汇总](https://www.1point3acres.com/interview/guides/tiktok-interview-trend-2026q4)
 
-#### Q067｜Alien Dictionary：外星文字典序
+### Q067｜Alien Dictionary：外星文字典序
 
 - **优先级：** P1 ｜ **证据：** B ｜ **年月：** 2026-11（整理发布；样本覆盖 2026-08 至 2026-11）
 - **题目：** 根据已按未知字母顺序排序的字符串列表构造先后关系，输出合法字母顺序。
@@ -6958,7 +6958,7 @@ for dt in (np.float64, np.float32):
   3. 循环依赖时如何判断？
 - **来源：** [一亩三分地 2026 Q4 趋势汇总](https://www.1point3acres.com/interview/guides/tiktok-interview-trend-2026q4)
 
-#### Q068｜LC 124 Binary Tree Maximum Path Sum
+### Q068｜LC 124 Binary Tree Maximum Path Sum
 
 - **优先级：** P0 ｜ **证据：** A（公开面经） ｜ **年月：** 2025-02（公开面经日期）
 - **题目：** 二叉树每条路径可在任意节点开始结束，不一定过根；求最大节点值之和。
@@ -6969,7 +6969,7 @@ for dt in (np.float64, np.float32):
   3. 若要求输出具体路径，该保存什么信息？
 - **来源：** [Jointaro：TikTok MLE CE 推导 + Transformer Block + 树题](https://www.jointaro.com/interviews/companies/tiktok/experiences/machine-learning-engineer-united-states-february-1-2025-no-offer-neutral-d88842c0/)
 
-#### Q069｜LC 297 二叉树序列化/反序列化
+### Q069｜LC 297 二叉树序列化/反序列化
 
 - **优先级：** P1 ｜ **证据：** A（公开面经） ｜ **年月：** 2025-02（公开面经日期）
 - **题目：** 设计 `serialize(root)` 与 `deserialize(data)` 使任意二叉树可往返恢复。
@@ -6980,7 +6980,7 @@ for dt in (np.float64, np.float32):
   3. 树只有一个节点或完全偏斜时如何处理？
 - **来源：** [Jointaro：TikTok MLE CE 推导 + Transformer Block + 树题](https://www.jointaro.com/interviews/companies/tiktok/experiences/machine-learning-engineer-united-states-february-1-2025-no-offer-neutral-d88842c0/)
 
-#### Q070｜LC 33 搜索旋转排序数组
+### Q070｜LC 33 搜索旋转排序数组
 
 - **优先级：** P0 ｜ **证据：** A（公开面经） ｜ **年月：** 2025-02（公开面经日期）
 - **题目：** 在无重复元素的旋转有序数组中用 O(logN) 搜索目标值。
@@ -6991,7 +6991,7 @@ for dt in (np.float64, np.float32):
   3. 如果允许重复元素，最坏复杂度会发生什么变化？
 - **来源：** [Jointaro：TikTok MLE CE 推导 + Transformer Block + 树题](https://www.jointaro.com/interviews/companies/tiktok/experiences/machine-learning-engineer-united-states-february-1-2025-no-offer-neutral-d88842c0/)
 
-#### Q071｜LC 146 LRU Cache
+### Q071｜LC 146 LRU Cache
 
 - **优先级：** P0 ｜ **证据：** B ｜ **年月：** 2026-11（整理发布；样本覆盖 2026-08 至 2026-11）
 - **题目：** 实现 `get/put` 均摊 O(1) 的最近最少使用缓存，超容量时淘汰最久未访问项。
@@ -7002,7 +7002,7 @@ for dt in (np.float64, np.float32):
   3. 扩展为 TTL 或 LFU，哪些逻辑必须改变？
 - **来源：** [一亩三分地 2026 Q4 趋势汇总](https://www.1point3acres.com/interview/guides/tiktok-interview-trend-2026q4)
 
-#### Q072｜LRU + TTL：带过期时间缓存
+### Q072｜LRU + TTL：带过期时间缓存
 
 - **优先级：** P1 ｜ **证据：** B ｜ **年月：** 2026-11（整理发布；样本覆盖 2026-08 至 2026-11）
 - **题目：** LRU Cache 增加每条记录过期时间（TTL），保证不会返回已过期值。
@@ -7013,7 +7013,7 @@ for dt in (np.float64, np.float32):
   3. 时钟回拨、毫秒/秒混淆和并发访问如何测试？
 - **来源：** [一亩三分地 2026 Q4 趋势汇总](https://www.1point3acres.com/interview/guides/tiktok-interview-trend-2026q4)
 
-#### Q073｜LC 347 前 K 个高频元素
+### Q073｜LC 347 前 K 个高频元素
 
 - **优先级：** P1 ｜ **证据：** B ｜ **年月：** 2026-11（整理发布；样本覆盖 2026-08 至 2026-11）
 - **题目：** 返回数组中出现次数最高的 K 个值，按题目要求处理同频。
@@ -7024,7 +7024,7 @@ for dt in (np.float64, np.float32):
   3. 输入为数据流时如何近似统计 Top-K？
 - **来源：** [一亩三分地 2026 Q4 趋势汇总](https://www.1point3acres.com/interview/guides/tiktok-interview-trend-2026q4)
 
-#### Q074｜LC 155 Min Stack
+### Q074｜LC 155 Min Stack
 
 - **优先级：** P0 ｜ **证据：** A（结构化候选人记录） ｜ **年月：** 2026-07（面经标注月份）
 - **题目：** 设计支持 `push/pop/top/getMin` 都为 O(1) 的栈。
@@ -7035,7 +7035,7 @@ for dt in (np.float64, np.float32):
   3. 如果还要 `popMin`，数据结构会怎么变？
 - **来源：** [Screna：TikTok MLE Stack/Median/Tree](https://www.screna.ai/experience/a72893f0-f35c-4696-99b5-d9b030bef8f7)
 
-#### Q075｜LC 716 Max Stack
+### Q075｜LC 716 Max Stack
 
 - **优先级：** P1 ｜ **证据：** A（结构化候选人记录） ｜ **年月：** 2026-07（面经标注月份）
 - **题目：** 支持 `push/pop/top/peekMax/popMax`，重复最大值时删除最靠近顶部者。
@@ -7046,7 +7046,7 @@ for dt in (np.float64, np.float32):
   3. 相同值多个节点时怎样保留正确的 LIFO 决策？
 - **来源：** [Screna：TikTok MLE Stack/Median/Tree](https://www.screna.ai/experience/a72893f0-f35c-4696-99b5-d9b030bef8f7)
 
-#### Q076｜LC 295 Median Finder
+### Q076｜LC 295 Median Finder
 
 - **优先级：** P0 ｜ **证据：** A（结构化候选人记录） ｜ **年月：** 2026-07（面经标注月份）
 - **题目：** 动态插入数字后能实时返回当前所有数字的中位数。
@@ -7057,7 +7057,7 @@ for dt in (np.float64, np.float32):
   3. 若需要删除旧数据做滑动窗口中位数，双堆怎么扩展？
 - **来源：** [Screna：TikTok MLE Stack/Median/Tree](https://www.screna.ai/experience/a72893f0-f35c-4696-99b5-d9b030bef8f7)
 
-#### Q077｜LC 300 最长递增子序列 LIS + 路径恢复
+### Q077｜LC 300 最长递增子序列 LIS + 路径恢复
 
 - **优先级：** P0 ｜ **证据：** A（结构化候选人记录） ｜ **年月：** 2026-07（面经标注月份）
 - **题目：** 返回严格递增子序列的最大长度，并额外返回一个合法的原数组下标序列；要求 O(nlogn)。
@@ -7068,7 +7068,7 @@ for dt in (np.float64, np.float32):
   3. 有重复数字时如何保证结果仍严格递增？
 - **来源：** [Screna：TikTok MLE 面试记录](https://www.screna.ai/interview-questions/tiktok/machine-learning-engineer)
 
-#### Q078｜LC 673 最长递增子序列数量
+### Q078｜LC 673 最长递增子序列数量
 
 - **优先级：** P1 ｜ **证据：** A（结构化候选人记录） ｜ **年月：** 2026-07（面经标注月份）
 - **题目：** 计算数组中最长严格递增子序列的个数。
@@ -7079,7 +7079,7 @@ for dt in (np.float64, np.float32):
   3. 有没有 Fenwick Tree / Segment Tree 优化方案？
 - **来源：** [Screna：TikTok MLE 面试记录](https://www.screna.ai/interview-questions/tiktok/machine-learning-engineer)
 
-#### Q079｜LC 560 连续子数组和为 K
+### Q079｜LC 560 连续子数组和为 K
 
 - **优先级：** P0 ｜ **证据：** A（结构化候选人记录） ｜ **年月：** 2026-07（面经标注月份）
 - **题目：** 对可能含负数的数组，返回和为 K 的非空连续子数组数量。
@@ -7090,7 +7090,7 @@ for dt in (np.float64, np.float32):
   3. 若数组全非负，只要求返回一段索引，怎样用 O(1) 额外空间？
 - **来源：** [Screna：TikTok MLE 面试记录](https://www.screna.ai/interview-questions/tiktok/machine-learning-engineer)
 
-#### Q080｜LC 218 Skyline 天际线问题
+### Q080｜LC 218 Skyline 天际线问题
 
 - **优先级：** P1 ｜ **证据：** A（结构化候选人记录） ｜ **年月：** 2026-06（面经标注月份）
 - **题目：** 给定多个矩形建筑，输出合并后的建筑轮廓关键点，最后需要落到高度 0。
@@ -7101,7 +7101,7 @@ for dt in (np.float64, np.float32):
   3. 相邻点高度相同为何应去重？
 - **来源：** [Screna：TikTok MLE 面试记录](https://www.screna.ai/interview-questions/tiktok/machine-learning-engineer)
 
-#### Q081｜LC 139 Word Break：第二小拆分成本
+### Q081｜LC 139 Word Break：第二小拆分成本
 
 - **优先级：** P1 ｜ **证据：** A（结构化候选人记录） ｜ **年月：** 2026-06（面经标注月份）
 - **题目：** 给定字符串和词典，成本为拆分使用的单词数，返回所有合法拆分方案中“第二小”的成本（要求先确认是否按方案区分还是按不同成本区分）。
@@ -7112,7 +7112,7 @@ for dt in (np.float64, np.float32):
   3. 词典特别大时可否用 Trie 优化前缀枚举？
 - **来源：** [Screna：TikTok MLE 面试记录](https://www.screna.ai/interview-questions/tiktok/machine-learning-engineer)
 
-#### Q082｜LC 54 螺旋矩阵
+### Q082｜LC 54 螺旋矩阵
 
 - **优先级：** P1 ｜ **证据：** A（结构化候选人记录） ｜ **年月：** 2026-06～07（分场次）
 - **题目：** 顺时针打印一个二维矩阵中的所有元素。
@@ -7123,7 +7123,7 @@ for dt in (np.float64, np.float32):
   3. 是否能用方向数组+visited 实现？
 - **来源：** [Screna：TikTok MLE 面试记录](https://www.screna.ai/interview-questions/tiktok/machine-learning-engineer)
 
-#### Q083｜LC 25 K 个一组反转链表
+### Q083｜LC 25 K 个一组反转链表
 
 - **优先级：** P1 ｜ **证据：** A（公开面经） ｜ **年月：** 2026-04（发布日）
 - **题目：** 每连续 K 个节点作为一组反转，最后不足 K 个原样保留。
@@ -7134,7 +7134,7 @@ for dt in (np.float64, np.float32):
   3. 空间 O(1) 的迭代法怎么写？
 - **来源：** [牛客：字节内容消费团队二面 K 组翻转 / 抛硬币](https://www.nowcoder.com/discuss/878370699188916224)
 
-#### Q084｜LC 1249 移除无效括号
+### Q084｜LC 1249 移除无效括号
 
 - **优先级：** P1 ｜ **证据：** E ｜ **年月：** 不适用（扩展练习）
 - **题目：** 从包含字母与括号的字符串里删除最少括号，使结果有效。
@@ -7146,7 +7146,7 @@ for dt in (np.float64, np.float32):
 - **题面/来源说明：** 字节面经相关题型；未核实该题对应的精确场次月份。
 - **来源：** 根据已出现题型设计的补充练习；不代表确认考过
 
-#### Q085｜LC 15 三数之和
+### Q085｜LC 15 三数之和
 
 - **优先级：** P1 ｜ **证据：** B ｜ **年月：** 2026-06（文章更新日，非面试日）
 - **题目：** 寻找数组中所有和为 0 的不重复三元组。
@@ -7157,7 +7157,7 @@ for dt in (np.float64, np.float32):
   3. 如果求最接近 target 的三数之和怎么变？
 - **来源：** [IGotAnOffer：TikTok MLE 编程题指南](https://igotanoffer.com/en/advice/tiktok-machine-learning-engineer-interview)
 
-#### Q086｜LC 72 编辑距离
+### Q086｜LC 72 编辑距离
 
 - **优先级：** P1 ｜ **证据：** E ｜ **年月：** 不适用（扩展练习）
 - **题目：** 计算将字符串 A 变为 B 的最少插入、删除、替换次数。
@@ -7168,7 +7168,7 @@ for dt in (np.float64, np.float32):
   3. 如果要求输出操作序列，为什么不能只保留滚动数组？
 - **来源：** 根据已出现题型设计的补充练习；不代表确认考过
 
-#### Q087｜LC 63 Unique Paths II：带障碍物路径数
+### Q087｜LC 63 Unique Paths II：带障碍物路径数
 
 - **优先级：** P1 ｜ **证据：** E ｜ **年月：** 不适用（扩展练习）
 - **题目：** 网格某些位置不能通过，只能向右/向下移动，求从左上到右下不同路径数。
@@ -7179,7 +7179,7 @@ for dt in (np.float64, np.float32):
   3. 答案极大且要求取模时要注意什么？
 - **来源：** 根据已出现题型设计的补充练习；不代表确认考过
 
-#### Q088｜LC 232 双栈模拟队列
+### Q088｜LC 232 双栈模拟队列
 
 - **优先级：** P1 ｜ **证据：** A（公开面经） ｜ **年月：** 2026-09（面试时间）
 - **题目：** 只用两个 Stack 完成 Queue 的入队和出队。
@@ -7190,7 +7190,7 @@ for dt in (np.float64, np.float32):
   3. 空队列弹出与顺序测试怎样写？
 - **来源：** [牛客：字节大模型算法岗 PPO/DPO/GRPO、大数相加、双栈队列](https://www.nowcoder.com/discuss/940390216378888192)
 
-#### Q089｜LC 407 二维接雨水
+### Q089｜LC 407 二维接雨水
 
 - **优先级：** P2 ｜ **证据：** E ｜ **年月：** 不适用（扩展练习）
 - **题目：** 给定二维高度图，计算雨水能积多少单位；利用边界最小堆向内推进。
@@ -7201,7 +7201,7 @@ for dt in (np.float64, np.float32):
   3. 边界高度如何保证单调“水位”约束？
 - **来源：** 根据已出现题型设计的补充练习；不代表确认考过
 
-#### Q090｜LC 32 最长有效括号
+### Q090｜LC 32 最长有效括号
 
 - **优先级：** P1 ｜ **证据：** A（公开面经） ｜ **年月：** 2026-07（面试时间）
 - **题目：** 给定只含圆括号的字符串，输出最长连续合法括号子串长度。
@@ -7212,7 +7212,7 @@ for dt in (np.float64, np.float32):
   3. 前缀合法不等于整个子串合法，如何避免误判？
 - **来源：** [牛客：字节算法岗岛屿数量等题](https://www.nowcoder.com/discuss/922309082860507136)
 
-#### Q091｜LC 200 岛屿数量（DFS / BFS 两种写法）
+### Q091｜LC 200 岛屿数量（DFS / BFS 两种写法）
 
 - **优先级：** P1 ｜ **证据：** A（公开面经） ｜ **年月：** 2026-08（面试日期）
 - **题目：** 给定 0/1 网格，计算四方向连通的岛屿数量，分别实现 DFS 与 BFS。
@@ -7223,7 +7223,7 @@ for dt in (np.float64, np.float32):
   3. 递归 DFS 在极大网格时有何风险？
 - **来源：** [牛客：字节算法岗岛屿数量等题](https://www.nowcoder.com/discuss/922309082860507136)
 
-#### Q092｜LC 287 寻找重复数
+### Q092｜LC 287 寻找重复数
 
 - **优先级：** P1 ｜ **证据：** E ｜ **年月：** 不适用（扩展练习）
 - **题目：** 长度 N+1 数组，数字范围 `[1,N]`，只存在一个重复值，要求不修改数组并使用 O(1) 额外空间。
@@ -7234,7 +7234,7 @@ for dt in (np.float64, np.float32):
   3. 如果多种数字均重复，原题条件失效后如何处理？
 - **来源：** 根据已出现题型设计的补充练习；不代表确认考过
 
-#### Q093｜LC 42 一维接雨水
+### Q093｜LC 42 一维接雨水
 
 - **优先级：** P1 ｜ **证据：** E ｜ **年月：** 不适用（扩展练习）
 - **题目：** 给定柱状高度图，计算雨水积水总量。
@@ -7245,7 +7245,7 @@ for dt in (np.float64, np.float32):
   3. 空数组、单调数组、平台的结果如何？
 - **来源：** 根据已出现题型设计的补充练习；不代表确认考过
 
-#### Q094｜逆序对 / 反转对统计
+### Q094｜逆序对 / 反转对统计
 
 - **优先级：** P1 ｜ **证据：** E ｜ **年月：** 不适用（扩展练习）
 - **题目：** 统计数组中满足前索引元素大于后索引元素的逆序对数量（若是 LC493 需改为 `nums[i]>2*nums[j]`）。
@@ -7256,7 +7256,7 @@ for dt in (np.float64, np.float32):
   3. 相等元素算不算逆序对？
 - **来源：** 根据已出现题型设计的补充练习；不代表确认考过
 
-#### Q095｜LC 40 Combination Sum II
+### Q095｜LC 40 Combination Sum II
 
 - **优先级：** P1 ｜ **证据：** E ｜ **年月：** 不适用（扩展练习）
 - **题目：** 每个候选数字最多使用一次，返回所有和为 target 的不重复组合。
@@ -7267,7 +7267,7 @@ for dt in (np.float64, np.float32):
   3. 当数字中包含 0 或负数时原有剪枝是否仍有效？
 - **来源：** 根据已出现题型设计的补充练习；不代表确认考过
 
-#### Q096｜三维箱子旋转堆叠最大高度
+### Q096｜三维箱子旋转堆叠最大高度
 
 - **优先级：** P1 ｜ **证据：** A（公开面经） ｜ **年月：** 2026-10（面试日；11月发布）
 - **题目：** 给定可旋转长方体箱子，要求每个上层箱子的底面长宽严格小于下层；求最大高度（先确认同一物理箱子可否重复使用）。
@@ -7279,7 +7279,7 @@ for dt in (np.float64, np.float32):
 - **题面/来源说明：** 部分公开解法允许一个物理箱子使用多个旋转状态；若题面禁止重复使用，需额外约束，不能直接照抄经典 DP。
 - **来源：** [牛客：字节大模型算法三面 BCE/VAE/积木堆叠](https://www.nowcoder.com/discuss/946798743163088896)
 
-#### Q097｜把数组分为两段，最小化方差和
+### Q097｜把数组分为两段，最小化方差和
 
 - **优先级：** P1 ｜ **证据：** E ｜ **年月：** 不适用（扩展练习）
 - **题目：** 在每个合法切分点切成左右两段，求两段各自方差之和最小的切分点。
@@ -7290,7 +7290,7 @@ for dt in (np.float64, np.float32):
   3. 数值很大时 `E[x²]-E[x]²` 可能有何精度问题？
 - **来源：** 根据已出现题型设计的补充练习；不代表确认考过
 
-#### Q098｜大数相加
+### Q098｜大数相加
 
 - **优先级：** P1 ｜ **证据：** A（公开面经） ｜ **年月：** 2026-09（面试时间）
 - **题目：** 不把整段十进制字符串转成整数，自己实现两个超长非负整数的加法。
@@ -7301,7 +7301,7 @@ for dt in (np.float64, np.float32):
   3. 输入长度百万位时如何降低字符串拼接开销？
 - **来源：** [牛客：字节大模型算法岗 PPO/DPO/GRPO、大数相加、双栈队列](https://www.nowcoder.com/discuss/940390216378888192)
 
-#### Q099｜最短子数组长度满足和 ≥ K
+### Q099｜最短子数组长度满足和 ≥ K
 
 - **优先级：** P1 ｜ **证据：** E ｜ **年月：** 不适用（扩展练习）
 - **题目：** 在数组中找和至少为 K 的最短非空连续子数组，先明确所有数字是否为正。
@@ -7312,7 +7312,7 @@ for dt in (np.float64, np.float32):
   3. 若 target=0 / 数组含 0，非空约束怎样处理？
 - **来源：** 根据已出现题型设计的补充练习；不代表确认考过
 
-#### Q100｜LC 1219 黄金矿工
+### Q100｜LC 1219 黄金矿工
 
 - **优先级：** P1 ｜ **证据：** A（公开面经） ｜ **年月：** 2026-05（帖内记录）
 - **题目：** 网格中每一格有黄金数，只能四方向移动且不能重复走格，找最大可采总量。
@@ -7323,7 +7323,7 @@ for dt in (np.float64, np.float32):
   3. 理论最坏复杂度为什么可能指数增长？
 - **来源：** [牛客：字节算法岗岛屿数量等题](https://www.nowcoder.com/discuss/922309082860507136)
 
-#### Q101｜LC 380 Insert Delete GetRandom O(1)
+### Q101｜LC 380 Insert Delete GetRandom O(1)
 
 - **优先级：** P1 ｜ **证据：** E ｜ **年月：** 不适用（扩展练习）
 - **题目：** 设计 `insert/remove/getRandom` 均摊 O(1) 的集合。
@@ -7334,7 +7334,7 @@ for dt in (np.float64, np.float32):
   3. 如果要求可重复元素（LC381）怎么改？
 - **来源：** 根据已出现题型设计的补充练习；不代表确认考过
 
-#### Q102｜LC 5 最长回文子串
+### Q102｜LC 5 最长回文子串
 
 - **优先级：** P1 ｜ **证据：** E ｜ **年月：** 不适用（扩展练习）
 - **题目：** 返回字符串中最长连续回文子串；先实现中心扩展，再讨论线性时间优化。
@@ -7345,7 +7345,7 @@ for dt in (np.float64, np.float32):
   3. 当最长长度相同时选最左还是最右？
 - **来源：** 根据已出现题型设计的补充练习；不代表确认考过
 
-#### Q103｜LC 199 二叉树左视图
+### Q103｜LC 199 二叉树左视图
 
 - **优先级：** P1 ｜ **证据：** A（公开面经） ｜ **年月：** 2025-11（发布日）
 - **题目：** 输入二叉树，返回从左侧看到的每层第一个节点值；如按 ACM 模式需从序列建立树。
@@ -7356,7 +7356,7 @@ for dt in (np.float64, np.float32):
   3. 如何从带空标记的层序输入正确建树？
 - **来源：** [牛客：字节推荐算法 AUC + 二叉树左视图 + LC331](https://www.nowcoder.com/feed/main/detail/9b2f4d320a4940aa9cbb18c544f8c263)
 
-#### Q104｜LC 331 验证二叉树前序序列化
+### Q104｜LC 331 验证二叉树前序序列化
 
 - **优先级：** P1 ｜ **证据：** A（公开面经） ｜ **年月：** 2025-11（发布日）
 - **题目：** 输入一个使用 `#` 表示空节点的前序序列字符串，判断其能否对应一棵合法二叉树。
@@ -7367,7 +7367,7 @@ for dt in (np.float64, np.float32):
   3. 能否 O(1) 额外空间扫描？
 - **来源：** [牛客：字节推荐算法 AUC + 二叉树左视图 + LC331](https://www.nowcoder.com/feed/main/detail/9b2f4d320a4940aa9cbb18c544f8c263)
 
-#### Q105｜LC 239 滑动窗口最大值
+### Q105｜LC 239 滑动窗口最大值
 
 - **优先级：** P1 ｜ **证据：** A（公开面经） ｜ **年月：** 2024-09（发布日）
 - **题目：** 对数组每个长度为 K 的滑动窗口输出最大值，要求 O(N)。
@@ -7378,7 +7378,7 @@ for dt in (np.float64, np.float32):
   3. 窗口左端越界时何时弹队首？
 - **来源：** [牛客：字节 TT/商业化 DIN、AUC、BCE、InfoNCE、梯度下降](https://www.nowcoder.com/discuss/667864275997687808)
 
-#### Q106｜合并 K 个有序数组：手写堆
+### Q106｜合并 K 个有序数组：手写堆
 
 - **优先级：** P1 ｜ **证据：** A（公开面经） ｜ **年月：** 2024-09（发布日）
 - **题目：** 给出 K 个分别升序排列的数组，不直接用 heapq，自己实现最小堆进行 K 路归并。
@@ -7389,7 +7389,7 @@ for dt in (np.float64, np.float32):
   3. 各数组为空或元素相同如何处理？
 - **来源：** [牛客：字节 TT/商业化 DIN、AUC、BCE、InfoNCE、梯度下降](https://www.nowcoder.com/discuss/667864275997687808)
 
-#### Q107｜LC 53 最大子数组和
+### Q107｜LC 53 最大子数组和
 
 - **优先级：** P1 ｜ **证据：** A（公开面经） ｜ **年月：** 2024-09（发布日）
 - **题目：** 求数组中和最大的非空连续子数组的和。
@@ -7400,7 +7400,7 @@ for dt in (np.float64, np.float32):
   3. 如果要同时返回区间起止下标怎么做？
 - **来源：** [牛客：字节 TT/商业化 DIN、AUC、BCE、InfoNCE、梯度下降](https://www.nowcoder.com/discuss/667864275997687808)
 
-#### Q108｜LC 136 / 260：一个/两个只出现一次的数
+### Q108｜LC 136 / 260：一个/两个只出现一次的数
 
 - **优先级：** P1 ｜ **证据：** A（公开面经） ｜ **年月：** 2026-10（面试日；11月发布）
 - **题目：** 在其余数字都恰好出现两次的条件下，先找单个唯一数字，再扩展为找到两个唯一数字。
@@ -7411,7 +7411,7 @@ for dt in (np.float64, np.float32):
   3. 若其他数出现三次而非两次，如何修改？
 - **来源：** [牛客：字节大模型算法三面 BCE/VAE/积木堆叠](https://www.nowcoder.com/discuss/946798743163088896)
 
-#### Q109｜括号生成 LC 22
+### Q109｜括号生成 LC 22
 
 - **优先级：** P1 ｜ **证据：** A（公开面经） ｜ **年月：** 2026-04（面试时间）
 - **题目：** 生成 N 对圆括号的所有合法组合。
@@ -7422,7 +7422,7 @@ for dt in (np.float64, np.float32):
   3. 如何估算返回结果的数量与复杂度（Catalan）？
 - **来源：** [牛客：字节算法岗岛屿数量等题](https://www.nowcoder.com/discuss/922309082860507136)
 
-#### Q110｜LC 8 atoi 字符串转整数
+### Q110｜LC 8 atoi 字符串转整数
 
 - **优先级：** P1 ｜ **证据：** A（公开面经） ｜ **年月：** 2026-04（面试时间）
 - **题目：** 模拟 `atoi`：忽略前置空格、解析可选符号、消费数字、处理 32 位溢出。
@@ -7433,7 +7433,7 @@ for dt in (np.float64, np.float32):
   3. 字符串以字符开始、前导零、多重符号怎么处理？
 - **来源：** [牛客：字节算法岗岛屿数量等题](https://www.nowcoder.com/discuss/922309082860507136)
 
-#### Q111｜LC 215 第 K 大元素
+### Q111｜LC 215 第 K 大元素
 
 - **优先级：** P1 ｜ **证据：** A（公开面经） ｜ **年月：** 2026-10（帖子发布时间）
 - **题目：** 给定无序整数数组，找排序后第 K 大的元素（不是第 K 个互异元素）。
@@ -7444,7 +7444,7 @@ for dt in (np.float64, np.float32):
   3. 和大小为 K 的最小堆方案相比哪个适合流式数据？
 - **来源：** [1Point3Acres：TikTok Search 手写 MHA / Kth Largest](https://www.1point3acres.com/interview/thread/1192875)
 
-#### Q112｜LC 206 / 92 链表反转及区间反转
+### Q112｜LC 206 / 92 链表反转及区间反转
 
 - **优先级：** P1 ｜ **证据：** B ｜ **年月：** 2026-06（文章更新日，非面试日）
 - **题目：** 先反转整个单链表，再实现只反转第 L 至 R 个节点的子链表。
@@ -7455,7 +7455,7 @@ for dt in (np.float64, np.float32):
   3. 递归反转的空间复杂度为何不是 O(1)？
 - **来源：** [IGotAnOffer：TikTok MLE 编程题指南](https://igotanoffer.com/en/advice/tiktok-machine-learning-engineer-interview)
 
-#### Q113｜埃氏筛 Prime Sieve
+### Q113｜埃氏筛 Prime Sieve
 
 - **优先级：** P2 ｜ **证据：** B ｜ **年月：** 2026-06（文章更新日，非面试日）
 - **题目：** 返回不超过 N 的所有质数或质数数量，使用埃拉托斯特尼筛法。
@@ -7466,7 +7466,7 @@ for dt in (np.float64, np.float32):
   3. N 很大内存不足时如何使用分段筛？
 - **来源：** [IGotAnOffer：TikTok MLE 编程题指南](https://igotanoffer.com/en/advice/tiktok-machine-learning-engineer-interview)
 
-#### Q114｜Merge Intervals 合并区间
+### Q114｜Merge Intervals 合并区间
 
 - **优先级：** P1 ｜ **证据：** B ｜ **年月：** 2026-11（整理发布；样本覆盖 2026-08 至 2026-11）
 - **题目：** 合并所有重叠的区间，明确首尾相等是否视为重叠。
@@ -7477,7 +7477,7 @@ for dt in (np.float64, np.float32):
   3. 在线不断插入区间时如何避免每次全量排序？
 - **来源：** [一亩三分地 2026 Q4 趋势汇总](https://www.1point3acres.com/interview/guides/tiktok-interview-trend-2026q4)
 
-#### Q115｜两个升序数组合并成降序数组（O(n+m)）
+### Q115｜两个升序数组合并成降序数组（O(n+m)）
 
 - **优先级：** P1 ｜ **证据：** A（公开面经） ｜ **年月：** 2026-10（面试日期）
 - **题目：** 两个独立升序数组，不调用排序函数，线性时间输出两数组元素合并后的降序结果。
@@ -7489,7 +7489,7 @@ for dt in (np.float64, np.float32):
 - **题面/来源说明：** 来源同一篇面经中 2026-10-03 的另一场，和 2026-09 公式题不是同一面。
 - **来源：** [牛客：字节大模型算法岗 PPO/DPO/GRPO、大数相加、双栈队列](https://www.nowcoder.com/discuss/940390216378888192)
 
-#### Q116｜最长公共子数组 LC 718（滚动空间优化）
+### Q116｜最长公共子数组 LC 718（滚动空间优化）
 
 - **优先级：** P1 ｜ **证据：** A（公开面经） ｜ **年月：** 2026-03（帖子发布时间）
 - **题目：** 给两个整数数组，求最长公共连续子数组的长度，并把二维 DP 空间优化为 O(min(n,m))。
@@ -7500,7 +7500,7 @@ for dt in (np.float64, np.float32):
   3. “公共子数组”和“不要求连续的最长公共子序列”有什么不同？
 - **来源：** [牛客：字节推荐实习 MHA、AUC 变体](https://www.nowcoder.com/users/615039244)
 
-#### Q117｜交替抛硬币：先获得正面者获胜的概率
+### Q117｜交替抛硬币：先获得正面者获胜的概率
 
 - **优先级：** P2 ｜ **证据：** A（公开面经） ｜ **年月：** 2026-04（帖子发布时间）
 - **题目：** A、B 轮流抛公平或带偏概率的硬币，A 先手；谁先抛出正面谁获胜，计算 A 的获胜概率。
@@ -7513,7 +7513,7 @@ for dt in (np.float64, np.float32):
 
 ## 07｜AI-Assisted Coding / 工程现场题
 
-#### Q118｜用 AI 工具实现 LRU 并审查代码
+### Q118｜用 AI 工具实现 LRU 并审查代码
 
 - **优先级：** P1 ｜ **证据：** U ｜ **年月：** 年月未提供
 - **题目：** 允许使用 AI 助手生成 LRU 类，但要求你能审查数据结构、直接运行测试并解释每一段代码。
@@ -7524,7 +7524,7 @@ for dt in (np.float64, np.float32):
   3. 若 AI 给出复杂锁方案，如何简化并讲清 tradeoff？
 - **来源：** 用户在本对话提供的题目线索（未核实原始来源）
 
-#### Q119｜用 AI 工具制作自然语言转 SQL 小工具
+### Q119｜用 AI 工具制作自然语言转 SQL 小工具
 
 - **优先级：** P1 ｜ **证据：** U ｜ **年月：** 年月未提供
 - **题目：** 给定 Schema 和用户问题，用 AI 生成一个只读 Text-to-SQL 工具，包含 Schema 注入、生成、校验和结果展示。
@@ -7535,7 +7535,7 @@ for dt in (np.float64, np.float32):
   3. 生成的 SQL 很慢时怎样限制执行时间、行数和扫描范围？
 - **来源：** 用户在本对话提供的题目线索（未核实原始来源）
 
-#### Q120｜Claude Code 在现有仓库新增个人站点
+### Q120｜Claude Code 在现有仓库新增个人站点
 
 - **优先级：** P1 ｜ **证据：** U ｜ **年月：** 年月未提供
 - **题目：** 共享屏幕进入已有项目，让 Claude Code 帮忙新增个人站点页面和导航；要求增量修改并成功构建。

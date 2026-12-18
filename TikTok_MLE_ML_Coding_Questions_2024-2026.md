@@ -48,7 +48,7 @@
 
 ## 01｜Transformer、Attention、核心算子（ML Coding）
 
-#### Q001｜单头 Scaled Dot-Product Self-Attention
+### Q001｜单头 Scaled Dot-Product Self-Attention
 
 - **优先级：** P0 ｜ **证据：** A（结构化候选人记录） ｜ **年月：** 2026-06（面经标注月份）
 - **题目：** 只使用 PyTorch 张量操作实现单头自注意力：线性投影得到 Q/K/V，缩放点积、Softmax，再加权 V。
@@ -347,7 +347,7 @@ print(attn_cost(1, 4096, 64))
 print(attn_cost(1, 8192, 64))
 ```
 
-#### Q002｜从零实现 Multi-Head Attention（MHA）
+### Q002｜从零实现 Multi-Head Attention（MHA）
 
 - **优先级：** P0 ｜ **证据：** A（公开面经） ｜ **年月：** 年月未公开
 - **题目：** 现场写一个支持多头的 PyTorch MHA，不直接使用 `nn.MultiheadAttention`；线性变换、拆头、注意力、拼头、输出投影都要自己写。
@@ -779,7 +779,7 @@ theirs, _ = ref(x, x, x, attn_mask=~causal, key_padding_mask=~pad,
 print("与官方差异:", (ours - theirs).abs().max().item())
 ```
 
-#### Q003｜MHA：正确构造 Causal Mask
+### Q003｜MHA：正确构造 Causal Mask
 
 - **优先级：** P0 ｜ **证据：** A（公开面经） ｜ **年月：** 年月未公开
 - **题目：** 在上面的 MHA 中屏蔽未来 token，保证位置 `i` 不关注 `j>i`。
@@ -1040,7 +1040,7 @@ print("无全遮挡行:", allow2.any(-1).all().item())
 
 第一种做法让 pad 查询的输出为 0；第二种做法结构更简单，但 pad 位置会有非零权重，下游要忽略该位置的输出。
 
-#### Q004｜GQA：Grouped Query Attention
+### Q004｜GQA：Grouped Query Attention
 
 - **优先级：** P0 ｜ **证据：** U ｜ **年月：** 年月未提供
 - **题目：** 实现 `Hq` 个 Query 头共享 `Hkv` 个 KV 头的 GQA，要求 KV Heads 对应关系正确，并展示与 MHA 的参数/缓存差异。
@@ -1440,7 +1440,7 @@ for Hkv in (8, 2, 1):
     print(Hkv, sum(p.numel() for p in m.parameters()))
 ```
 
-#### Q005｜Cross-Attention（Q 与 KV 来自不同序列）
+### Q005｜Cross-Attention（Q 与 KV 来自不同序列）
 
 - **优先级：** P0 ｜ **证据：** A（公开面经） ｜ **年月：** 2024-08（发布日）
 - **题目：** 手写 Cross-Attention，Q 由目标序列产生，K/V 由上下文序列产生；允许不同长度。
@@ -1820,7 +1820,7 @@ out_inc = torch.cat(steps, dim=1)
 print("增量差异:", (out_inc - out_pt).abs().max().item())
 ```
 
-#### Q006｜Transformer Decoder Block（完整从零实现）
+### Q006｜Transformer Decoder Block（完整从零实现）
 
 - **优先级：** P0 ｜ **证据：** A（公开面经） ｜ **年月：** 2025-02（公开面经日期）
 - **题目：** 现场编码 Decoder Block：Causal MHA、Residual、Normalization、FFN，并给出可复用的 `forward`。
@@ -2298,9 +2298,9 @@ count = lambda m: sum(p.numel() for p in m.parameters())
 print("FFN/SwiGLU 参数:", count(block.ffn), count(swi_block.ffn))
 ```
 
-这里原 FFN 带 bias，SwiGLU 不带，所以打印值是 $2DD_{ff}+D_{ff}+D=552$ 和 $3D\lfloor 2D_{ff}/3\rfloor=504$。
+这里原 FFN 带 bias，SwiGLU 不带，所以打印值是 $2DD_{ff}+D_{ff}+D=552$ 和 $3D\lfloor 2D_{ff}/3\rfloor=504$
 
-#### Q007｜从零实现 LayerNorm（NumPy）
+### Q007｜从零实现 LayerNorm（NumPy）
 
 - **优先级：** P0 ｜ **证据：** B ｜ **年月：** 2026-06（文章更新日，非面试日）
 - **题目：** 不直接调用 LayerNorm API，用 NumPy 沿最后一维计算均值和方差，完成归一化并施加可学习仿射参数。
@@ -2558,7 +2558,7 @@ safe = layer_norm_np(big.astype(np.float32), np.ones(2), np.zeros(2))
 print("上转 FP32:", safe.astype(np.float16))
 ```
 
-#### Q008｜从零实现 RMSNorm
+### Q008｜从零实现 RMSNorm
 
 - **优先级：** P0 ｜ **证据：** A（公开面经） ｜ **年月：** 2024-08（发布日）
 - **题目：** 手写 RMSNorm 模块，保留 scale 参数，不对输入做去均值操作。
@@ -2830,7 +2830,7 @@ print("FP16 下溢:", (tiny / (ms + eps16).sqrt()).tolist())
 print("FP32 修复:", rms_fp16_safe(tiny, g4).tolist())
 ```
 
-#### Q009｜手写 ReLU / SwiGLU
+### Q009｜手写 ReLU / SwiGLU
 
 - **优先级：** P1 ｜ **证据：** A（公开面经） ｜ **年月：** 2024-08（发布日）
 - **题目：** 写出 ReLU 和 SwiGLU 的前向逻辑，不直接调用 `nn.SwiGLU`。
@@ -3136,7 +3136,7 @@ print("F.silu:", grad_of(F.silu))
 
 SwiGLU 对 up 路的梯度还要乘以门控值 $\mathrm{SiLU}(zW_g)$，当 gate 接近 0 时这一路的梯度也接近 0。
 
-#### Q010｜Transformer FFN：两层线性网络
+### Q010｜Transformer FFN：两层线性网络
 
 - **优先级：** P1 ｜ **证据：** A（结构化候选人记录） ｜ **年月：** 2026-06（面经标注月份）
 - **题目：** 从零实现 Position-wise FFN，可选 GELU/ReLU，能在任意序列长度上逐 token 应用。
@@ -3427,7 +3427,7 @@ print("SwiGLU 取整:", count(SwiGLUFFN(D0, F0, 256)))
 print(SwiGLUFFN(D, D_ff)(x).shape)
 ```
 
-#### Q011｜Sinusoidal Position Encoding（正余弦位置编码）
+### Q011｜Sinusoidal Position Encoding（正余弦位置编码）
 
 - **优先级：** P1 ｜ **证据：** E ｜ **年月：** 不适用（扩展练习）
 - **题目：** 从零生成 Transformer 绝对正余弦位置编码，并将它加到 Embedding 上。
@@ -3727,7 +3727,7 @@ def rotate(x, t):
 print(rotate(q, 1) @ rotate(k, 3), rotate(q, 5) @ rotate(k, 7))
 ```
 
-#### Q012｜RoPE：旋转位置编码
+### Q012｜RoPE：旋转位置编码
 
 - **优先级：** P2 ｜ **证据：** E ｜ **年月：** 不适用（扩展练习）
 - **题目：** 实现对 Q/K 的 RoPE 旋转，要求明确半维配对方式和绝对位置索引。
@@ -4036,7 +4036,7 @@ wrong = last_scores(torch.zeros(B, 1, dtype=torch.long))
 print("重置差异:", (wrong - full).abs().max())
 ```
 
-#### Q013｜KV Cache：增量注意力实现
+### Q013｜KV Cache：增量注意力实现
 
 - **优先级：** P2 ｜ **证据：** E ｜ **年月：** 不适用（扩展练习）
 - **题目：** 给定历史 `past_k/past_v` 与新 token 的 Q/K/V，仅计算新 Query 对历史加新 Key 的注意力。
@@ -4389,7 +4389,7 @@ out_w, _ = cached_attention(*qkv(torch.tensor([[4], [4]])), *cache,
 print("位置错误的差:", (out_w[1] - out_1[0]).abs().max().item())
 ```
 
-#### Q014｜Online Softmax（FlashAttention 核心子问题）
+### Q014｜Online Softmax（FlashAttention 核心子问题）
 
 - **优先级：** P2 ｜ **证据：** E ｜ **年月：** 不适用（扩展练习）
 - **题目：** 实现分块处理 logits 的稳定 Softmax 累积，不需要先存储完整概率矩阵。
@@ -4728,7 +4728,7 @@ for b in (64, 256):
 
 FlashAttention 还把 Query 也分块，每次计算的分数只有 $b_q\times b_k$，再把状态写回显存，所以实际占用还会更低。总运算量仍是 $O(BNMd)$，节省的是中间矩阵的存储。
 
-#### Q015｜Attention 复杂度手推并用代码核对
+### Q015｜Attention 复杂度手推并用代码核对
 
 - **优先级：** P1 ｜ **证据：** A（公开面经） ｜ **年月：** 2026-10（面试日；11月发布）
 - **题目：** 给定 `B,T,D,H,L,D_ff`，计算 MHA、FFN、Transformer Stack 的主要运算量与 Attention Matrix 显存，可写一个估算函数。
@@ -5192,7 +5192,7 @@ for hkv in (8, 2, 1):
           "实测差:", m["stack_macs"] - int(e["stack_macs"]))
 ```
 
-#### Q016｜单头与多头 Attention 结果对齐测试
+### Q016｜单头与多头 Attention 结果对齐测试
 
 - **优先级：** P1 ｜ **证据：** E ｜ **年月：** 不适用（扩展练习）
 - **题目：** 编写一个数值单元测试，将自己的 MHA 与 PyTorch 官方实现复制权重后对齐。
