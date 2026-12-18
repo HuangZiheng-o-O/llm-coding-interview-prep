@@ -1,28 +1,4 @@
-手撕代码
-
-#### 如果各位uu们觉得有帮助，辛苦在小红书给个好评，谢谢啦~~~🌹🌹🌹
-
-# 该部分内容可以复制到编辑器
-
-# 刷题思路
-
-## 时间紧张版
-
-- 直接开刷HOT100，第一遍刷的时候，五分钟没有思路，立马看答案，然后把答案背下来。第二遍再刷，还没记住的题目记录下来，之后再刷。反复刷2-3遍，基本上就没问题了。多注意简单和中等题目。
-- 将一些经典的手撕题目记录下来：手撕多头注意力，AUC等
-- 看别人面经分享的手撕代码题目
-
-## 时间充足版
-
-- 先看代码随想录，跟着里面理解刷题
-- 刷完HOT100，再刷面试150，之后也可以刷其他的。注意简单和中等题目的同时也要有适当的难度题
-- 刷题的时候需要充分思考理解，看解析的时候需要分析时间和空间复杂度，并想想有没有更好的方法
-- 此外，HOT100也要多刷几遍，需要达到看到题目就会写的状态。面试的时候看到刷过的题目，也不用太激动太开心，假装思考1-2两分钟。
-- 仍然需要记忆一些经典题目
-
 # 被考过的Leetcode原题
-
-并不代表其他不重要，只是供大家参考
 
 - [128. 最长连续序列](https://leetcode.cn/problems/longest-consecutive-sequence/)
 - [15. 三数之和](https://leetcode.cn/problems/3sum/)
@@ -63,11 +39,7 @@
 
 # 补充手撕
 
-这类手撕一般不需要运行，只需要写出来讲清楚就可以~
-
-没时间全看的话，就看标🔥的
-
-## 手撕多头注意力TSFM（🔥🔥🔥）
+## 手撕多头注意力TSFM（‼️‼️‼️）
 
 ```Python
 class MultiHeadAttention(nn.Module):
@@ -122,7 +94,7 @@ output = model(x, mask)
 print(output.shape)  # 输出维度应为[16, 10, 512]
 ```
 
-## 手撕AUC（🔥🔥🔥）
+## 手撕AUC（‼️‼️‼️）
 
 ```Python
 ############1############
@@ -223,7 +195,7 @@ res = ndcgatK(relevance_scores,k)
 print(res)
 ```
 
-## 手撕快排（🔥🔥）
+## 手撕快排（‼️‼️）
 
 ```Python
 lst = [1,3,2,5,3,6,2,7]
@@ -293,7 +265,7 @@ if __name__ == "__main__":
     print("排序后数组:", sorted_arr)
 ```
 
-## 手撕交叉熵损失（🔥）
+## 手撕交叉熵损失（‼️）
 
 ```Python
 import numpy as np
@@ -320,7 +292,7 @@ def softmax(logits):
     return softmax_probs
 ```
 
-## 手撕开根号（🔥）
+## 手撕开根号（‼️）
 
 ### 牛顿迭代法
 
@@ -408,7 +380,7 @@ class LogisticRegression:
         return y_pred
 ```
 
-## RAND7实现RAND10（🔥）
+## RAND7实现RAND10（‼️）
 
 https://leetcode.cn/problems/implement-rand10-using-rand7/solutions/139870/xiang-xi-si-lu-ji-you-hua-si-lu-fen-xi-zhu-xing-ji
 
